@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Federalism Challenge! 🏛️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #D95550 0%, #E57373 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .score-board {
+            background: #8FBBCE;
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            color: white;
+            font-weight: bold;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-number {
+            font-size: 2em;
+            display: block;
+        }
+
+        .game-area {
+            padding: 40px;
+        }
+
+        .start-screen {
+            text-align: center;
+        }
+
+        .start-screen h2 {
+            color: #2C3E50;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        .start-screen p {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #D95550 0%, #E57373 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(217, 85, 80, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .question-card {
+            display: none;
+        }
+
+        .question-card.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .question-type {
+            background: #8FBBCE;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .question-number {
+            color: #999;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.4em;
+            color: #2C3E50;
+            margin-bottom: 30px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            background: #F5EFE6;
+            border: 3px solid transparent;
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.1em;
+        }
+
+        .option:hover {
+            border-color: #8FBBCE;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #8FBBCE;
+            background: #E3F2FD;
+        }
+
+        .option.correct {
+            border-color: #4CAF50;
+            background: #C8E6C9;
+            animation: correctPulse 0.5s;
+        }
+
+        .option.incorrect {
+            border-color: #F44336;
+            background: #FFCDD2;
+            animation: shake 0.5s;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .drag-drop-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .drop-zone {
+            background: #F5EFE6;
+            border: 3px dashed #8FBBCE;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 200px;
+        }
+
+        .drop-zone h3 {
+            color: #2C3E50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .draggable-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .draggable {
+            background: #8FBBCE;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: move;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .draggable:hover {
+            transform: scale(1.05);
+        }
+
+        .draggable.dragging {
+            opacity: 0.5;
+        }
+
+        .dropped-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.1em;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        .feedback.correct {
+            background: #C8E6C9;
+            color: #2E7D32;
+            border: 2px solid #4CAF50;
+        }
+
+        .feedback.incorrect {
+            background: #FFCDD2;
+            color: #C62828;
+            border: 2px solid #F44336;
+        }
+
+        .next-btn {
+            margin-top: 20px;
+            background: #8FBBCE;
+            display: none;
+        }
+
+        .next-btn.show {
+            display: inline-block;
+        }
+
+        .results-screen {
+            text-align: center;
+            display: none;
+        }
+
+        .results-screen.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        .trophy {
+            font-size: 6em;
+            margin: 20px 0;
+        }
+
+        .final-score {
+            font-size: 3em;
+            color: #D95550;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .performance {
+            font-size: 1.5em;
+            color: #2C3E50;
+            margin: 20px 0;
+        }
+
+        .results-message {
+            font-size: 1.2em;
+            color: #666;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        .restart-btn {
+            margin-top: 30px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #E0E0E0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #D95550 0%, #E57373 100%);
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .game-area {
+                padding: 20px;
+            }
+            
+            .drag-drop-area {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏛️ Federalism Challenge!</h1>
+            <p>Test Your AP Gov Knowledge</p>
+        </div>
+
+        <div class="score-board">
+            <div class="score-item">
+                <span class="score-label">Score</span>
+                <span class="score-number" id="score">0</span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">Question</span>
+                <span class="score-number"><span id="current-q">0</span>/<span id="total-q">10</span></span>
+            </div>
+            <div class="score-item">
+                <span class="score-label">Streak</span>
+                <span class="score-number" id="streak">0</span>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <!-- Start Screen -->
+            <div class="start-screen" id="start-screen">
+                <h2>Ready to Test Your Federalism Knowledge?</h2>
+                <p>
+                    Challenge yourself with 10 questions covering national powers, state powers, 
+                    concurrent powers, the Supremacy Clause, and landmark Supreme Court cases!
+                </p>
+                <p>
+                    🎯 Multiple choice questions<br>
+                    🎲 True/False challenges<br>
+                    🎪 Drag-and-drop categorization
+                </p>
+                <button class="btn" onclick="startGame()">Start Game!</button>
+            </div>
+
+            <!-- Question Area -->
+            <div id="question-area"></div>
+
+            <!-- Results Screen -->
+            <div class="results-screen" id="results-screen">
+                <div class="trophy" id="trophy-icon">🏆</div>
+                <div class="final-score" id="final-score">0/10</div>
+                <div class="performance" id="performance-text"></div>
+                <div class="results-message" id="results-message"></div>
+                <button class="btn restart-btn" onclick="location.reload()">Play Again!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 0;
+        let score = 0;
+        let streak = 0;
+        let answeredQuestions = [];
+
+        const questions = [
+            {
+                type: "multiple-choice",
+                question: "Which of the following is a power reserved ONLY for the federal government?",
+                options: [
+                    "Conducting elections",
+                    "Declaring war",
+                    "Establishing schools",
+                    "Issuing driver's licenses"
+                ],
+                correct: 1,
+                explanation: "Declaring war is an exclusive national power. States cannot declare war!"
+            },
+            {
+                type: "true-false",
+                question: "The Supremacy Clause means that when federal and state laws conflict, federal law wins.",
+                options: ["True", "False"],
+                correct: 0,
+                explanation: "Correct! Article VI establishes federal law as the 'supreme law of the land.'"
+            },
+            {
+                type: "multiple-choice",
+                question: "Which amendment protects powers reserved to the states?",
+                options: [
+                    "1st Amendment",
+                    "5th Amendment",
+                    "10th Amendment",
+                    "14th Amendment"
+                ],
+                correct: 2,
+                explanation: "The 10th Amendment reserves powers not delegated to the federal government to the states or the people."
+            },
+            {
+                type: "drag-drop",
+                question: "Categorize these powers as National or Concurrent:",
+                items: ["Coin money", "Tax citizens", "Declare war", "Build roads", "Regulate interstate commerce", "Establish courts"],
+                categories: {
+                    "National Powers": ["Coin money", "Declare war", "Regulate interstate commerce"],
+                    "Concurrent Powers": ["Tax citizens", "Build roads", "Establish courts"]
+                }
+            },
+            {
+                type: "multiple-choice",
+                question: "McCulloch v. Maryland (1819) established which principle?",
+                options: [
+                    "States' rights over federal power",
+                    "Federal supremacy and implied powers",
+                    "Limits on the Commerce Clause",
+                    "Strict interpretation of the Constitution"
+                ],
+                correct: 1,
+                explanation: "McCulloch v. Maryland established federal supremacy and the doctrine of implied powers!"
+            },
+            {
+                type: "true-false",
+                question: "Concurrent powers are those that both the federal and state governments can exercise.",
+                options: ["True", "False"],
+                correct: 0,
+                explanation: "True! Examples include taxation, building infrastructure, and establishing courts."
+            },
+            {
+                type: "multiple-choice",
+                question: "Which is an example of a STATE power?",
+                options: [
+                    "Printing currency",
+                    "Conducting elections",
+                    "Making treaties with foreign nations",
+                    "Regulating international trade"
+                ],
+                correct: 1,
+                explanation: "Conducting elections is a state power! States run their own elections."
+            },
+            {
+                type: "multiple-choice",
+                question: "U.S. v. Lopez (1995) was significant because it:",
+                options: [
+                    "Expanded federal power under the Commerce Clause",
+                    "Limited federal power under the Commerce Clause",
+                    "Abolished state powers",
+                    "Created new concurrent powers"
+                ],
+                correct: 1,
+                explanation: "Lopez LIMITED federal power by ruling the Gun-Free School Zones Act exceeded Congress's Commerce Clause authority."
+            },
+            {
+                type: "true-false",
+                question: "Dual Federalism is also known as 'marble cake' federalism.",
+                options: ["True", "False"],
+                correct: 1,
+                explanation: "False! Dual Federalism is 'layer cake' (clear separation). Cooperative Federalism is 'marble cake' (intertwined)."
+            },
+            {
+                type: "multiple-choice",
+                question: "Which is a concurrent power?",
+                options: [
+                    "Coin money",
+                    "Declare war",
+                    "Levy taxes",
+                    "Regulate immigration"
+                ],
+                correct: 2,
+                explanation: "Levying taxes is a concurrent power - both federal and state governments can tax!"
+            }
+        ];
+
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('total-q').textContent = questions.length;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            const questionArea = document.getElementById('question-area');
+            
+            document.getElementById('current-q').textContent = currentQuestion + 1;
+            
+            const progress = ((currentQuestion) / questions.length) * 100;
+            
+            let html = `
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${progress}%"></div>
+                </div>
+                <div class="question-card active">
+                    <div class="question-header">
+                        <span class="question-type">${q.type.toUpperCase().replace('-', ' ')}</span>
+                        <span class="question-number">Question ${currentQuestion + 1}/${questions.length}</span>
+                    </div>
+                    <div class="question-text">${q.question}</div>
+            `;
+
+            if (q.type === 'drag-drop') {
+                html += renderDragDrop(q);
+            } else {
+                html += renderMultipleChoice(q);
+            }
+
+            html += `
+                    <div class="feedback" id="feedback"></div>
+                    <button class="btn next-btn" id="next-btn" onclick="nextQuestion()">Next Question →</button>
+                </div>
+            `;
+
+            questionArea.innerHTML = html;
+
+            if (q.type === 'drag-drop') {
+                initDragDrop();
+            }
+        }
+
+        function renderMultipleChoice(q) {
+            let html = '<div class="options">';
+            q.options.forEach((option, index) => {
+                html += `
+                    <div class="option" onclick="selectAnswer(${index})">
+                        ${option}
+                    </div>
+                `;
+            });
+            html += '</div>';
+            return html;
+        }
+
+        function renderDragDrop(q) {
+            const shuffled = [...q.items].sort(() => Math.random() - 0.5);
+            
+            let html = `
+                <div class="draggable-items" id="draggable-items">
+                    ${shuffled.map(item => `<div class="draggable" draggable="true">${item}</div>`).join('')}
+                </div>
+                <div class="drag-drop-area">
+            `;
+            
+            for (let category in q.categories) {
+                html += `
+                    <div class="drop-zone" data-category="${category}">
+                        <h3>${category}</h3>
+                        <div class="dropped-items"></div>
+                    </div>
+                `;
+            }
+            
+            html += `</div>
+                <button class="btn" onclick="checkDragDrop()" style="margin-top: 20px;">Check Answer</button>
+            `;
+            
+            return html;
+        }
+
+        let draggedElement = null;
+
+        function initDragDrop() {
+            const draggables = document.querySelectorAll('.draggable');
+            const dropZones = document.querySelectorAll('.drop-zone');
+
+            draggables.forEach(draggable => {
+                draggable.addEventListener('dragstart', () => {
+                    draggedElement = draggable;
+                    draggable.classList.add('dragging');
+                });
+
+                draggable.addEventListener('dragend', () => {
+                    draggable.classList.remove('dragging');
+                });
+            });
+
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.style.background = '#E3F2FD';
+                });
+
+                zone.addEventListener('dragleave', () => {
+                    zone.style.background = '#F5EFE6';
+                });
+
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.style.background = '#F5EFE6';
+                    
+                    if (draggedElement) {
+                        zone.querySelector('.dropped-items').appendChild(draggedElement);
+                        draggedElement = null;
+                    }
+                });
+            });
+        }
+
+        function selectAnswer(index) {
+            const options = document.querySelectorAll('.option');
+            const q = questions[currentQuestion];
+            
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            
+            const isCorrect = index === q.correct;
+            
+            options[index].classList.add(isCorrect ? 'correct' : 'incorrect');
+            if (!isCorrect) {
+                options[q.correct].classList.add('correct');
+            }
+            
+            showFeedback(isCorrect, q.explanation);
+            
+            if (isCorrect) {
+                score += 10;
+                streak++;
+                if (streak >= 3) score += 5; // Bonus for streak
+            } else {
+                streak = 0;
+            }
+            
+            updateScore();
+        }
+
+        function checkDragDrop() {
+            const q = questions[currentQuestion];
+            const dropZones = document.querySelectorAll('.drop-zone');
+            let correct = true;
+            
+            dropZones.forEach(zone => {
+                const category = zone.dataset.category;
+                const droppedItems = Array.from(zone.querySelectorAll('.draggable')).map(el => el.textContent);
+                const correctItems = q.categories[category];
+                
+                if (droppedItems.length !== correctItems.length ||
+                    !droppedItems.every(item => correctItems.includes(item))) {
+                    correct = false;
+                }
+            });
+            
+            if (correct) {
+                score += 10;
+                streak++;
+                if (streak >= 3) score += 5;
+            } else {
+                streak = 0;
+            }
+            
+            showFeedback(correct, correct ? "Perfect! All items categorized correctly!" : "Not quite right. Review the types of powers!");
+            updateScore();
+        }
+
+        function showFeedback(isCorrect, explanation) {
+            const feedback = document.getElementById('feedback');
+            feedback.className = 'feedback show ' + (isCorrect ? 'correct' : 'incorrect');
+            feedback.innerHTML = `
+                <strong>${isCorrect ? '✓ Correct!' : '✗ Incorrect'}</strong><br>
+                ${explanation}
+            `;
+            document.getElementById('next-btn').classList.add('show');
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('streak').textContent = streak;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('question-area').style.display = 'none';
+            const resultsScreen = document.getElementById('results-screen');
+            resultsScreen.classList.add('show');
+            
+            const maxScore = questions.length * 10;
+            const percentage = (score / maxScore) * 100;
+            
+            document.getElementById('final-score').textContent = `${score}/${maxScore}`;
+            
+            let trophy, performance, message;
+            
+            if (percentage >= 90) {
+                trophy = '🏆';
+                performance = 'Outstanding!';
+                message = 'You\'re a federalism expert! You clearly understand the division of powers between federal and state governments.';
+            } else if (percentage >= 70) {
+                trophy = '🥈';
+                performance = 'Great Job!';
+                message = 'You have a solid grasp of federalism concepts. Review the areas you missed to perfect your knowledge!';
+            } else if (percentage >= 50) {
+                trophy = '🥉';
+                performance = 'Good Effort!';
+                message = 'You\'re on the right track! Review your notes on national, state, and concurrent powers to improve.';
+            } else {
+                trophy = '📚';
+                performance = 'Keep Studying!';
+                message = 'Federalism can be tricky! Review the presentation and try again. Focus on the differences between national, state, and concurrent powers.';
+            }
+            
+            document.getElementById('trophy-icon').textContent = trophy;
+            document.getElementById('performance-text').textContent = performance;
+            document.getElementById('results-message').textContent = message;
+        }
+    </script>
+</body>
+</html>
